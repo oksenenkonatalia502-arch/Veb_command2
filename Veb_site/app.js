@@ -1,26 +1,45 @@
-const API_BASE = (window.PULSEDROP_API_BASE || "").replace(/\/+$/, "");
+const GEMINI_API_KEY = window.PULSEDROP_GEMINI_KEY || "";
+const GEMINI_MODEL = "gemini-2.5-flash";
 
-async function loadOverview() {
-  const statsEl = document.getElementById("stats");
-  const drawsEl = document.getElementById("draws");
+async function askGemini(question) {
+  if (!GEMINI_API_KEY) {
+    throw new Error("Не задан API-ключ Gemini");
+  }
+
+  const url =
+    `https://generativelanguage.googleapis.com/v1beta/models/` +
+    `${GEMINI_MODEL}:generateContent`;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
 
   try {
-    const [statsRes, drawsRes] = await Promise.all([
-      fetch(`${API_BASE}/api/stats`),
-      fetch(`${API_BASE}/api/draws`),
-    ]);
-    const stats = await statsRes.json();
-    const drawsData = await drawsRes.json();
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [{ text: question.slice(0, 500) }],
+          },
+        ],
+      }),
+      signal: ctrl.signal,
+    });
 
-    statsEl.textContent = `API онлайн · Дропов в базе: ${stats.draws_count ?? 0}`;
-    drawsEl.innerHTML = "";
-    for (const item of drawsData.draws || []) {
-      const li = document.createElement("li");
-      li.textContent = `${item.title} — ${item.prize}`;
-      drawsEl.appendChild(li);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error?.message || `HTTP ${res.status}`);
     }
-  } catch {
-    statsEl.textContent = "API недоступен или просыпается.";
+
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const text = parts.map((p) => p.text || "").join("").trim();
+    return text || "Пустой ответ от модели.";
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -32,23 +51,9 @@ document.getElementById("ask-form").addEventListener("submit", async (e) => {
   if (!question) return;
 
   answerEl.textContent = "Думаю...";
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 15000);
-
   try {
-    const res = await fetch(`${API_BASE}/api/ask`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
-      signal: ctrl.signal,
-    });
-    const data = await res.json();
-    answerEl.textContent = res.ok ? (data.answer || "Пустой ответ.") : (data.error || "Ошибка запроса.");
-  } catch {
-    answerEl.textContent = "Таймаут или ошибка сети.";
-  } finally {
-    clearTimeout(timer);
+    answerEl.textContent = await askGemini(question);
+  } catch (err) {
+    answerEl.textContent = `Ошибка: ${err.message}`;
   }
 });
-
-loadOverview();
