@@ -1,36 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseDrop — Хаб ботов и розыгрышей</title>
-  <meta name="theme-color" content="#070910" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PulseDrop</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>PulseDrop Hub</h1>
-        <p class="muted">Единый центр розыгрышей, реферальных билетов и ИИ-поддержки</p>
-      </div>
-      <div class="row" style="margin-top:0;">
-        <button class="btn ghost chip" id="refreshBtn" type="button">Обновить</button>
-        <div class="badge"><span class="dot" id="statusDot"></span><span id="apiStatus">Подключение...</span></div>
-      </div>
-    </header>
+  <main class="wrap">
+    <h1>PulseDrop</h1>
+    <p id="stats">Загрузка статуса...</p>
 
-    <section class="grid-4">
-      <div class="card"><div class="muted">Всего в базе</div><div class="kpi" id="kUsers">0</div></div>
-      <div class="card"><div class="muted">Подтверждено</div><div class="kpi" id="kActive">0</div></div>
-      <div class="card"><div class="muted">Билетов в пуле</div><div class="kpi" id="kTickets">0</div></div>
-      <div class="card"><div class="muted">Проведено тиражей</div><div class="kpi" id="kDraws">0</div></div>
+    <section class="card">
+      <h2>Последние дропы</h2>
+      <ul id="draws"></ul>
     </section>
 
-    <section class="grid-2">
-      <div class="card">
-        <h3>Боты и конкурсы</h3>
-        <p class="muted" style="margin-top:4px;">Ссылки на активные ветки и быстрый вход в Telegram.</p>
-        <div class="row">
-          <a class="btn" id="botLink" href="https://t.me/PulseDropOfficialBot" target="_blank" rel="noopener">Открыть бота</a>
-          <button class="btn ghost" id="bonusBtn"
+    <section class="card">
+      <h2>Чат с ИИ</h2>
+      <form id="ask-form">
+        <input id="question" type="text" placeholder="Задай вопрос..." required />
+        <button type="submit">Спросить</button>
+      </form>
+      <pre id="answer">Ответ появится здесь.</pre>
+    </section>
+  </main>
+
+  <script>
+    window.PULSEDROP_API_BASE = "";
+  </script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
